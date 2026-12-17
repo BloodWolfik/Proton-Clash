@@ -1,3 +1,5 @@
+#![windows_subsystem = "windows"]
+
 use eframe::egui::{self, Color32, Frame, Margin, RichText, Rounding, Stroke, Vec2};
 use regex::Regex;
 use serde::Deserialize;
@@ -183,6 +185,8 @@ impl MergerApp {
                     self.status_msg = Some((format!("Ошибка сохранения: {e}"), false));
                 }
             }
+        } else {
+            self.status_msg = Some(("Сохранение отменено.".to_string(), false));
         }
     }
 
@@ -266,12 +270,13 @@ impl eframe::App for MergerApp {
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     let info_badge = ui.add(
                         egui::Button::new(
-                            RichText::new("ⓘ")
-                                .size(14.0)
+                            RichText::new("(i)")
+                                .size(13.0)
+                                .strong()
                                 .color(Color32::from_rgb(130, 177, 255)),
                         )
                         .frame(true)
-                        .min_size(Vec2::new(24.0, 24.0)),
+                        .min_size(Vec2::new(26.0, 24.0)),
                     );
 
                     info_badge.on_hover_ui(|ui| {
@@ -307,6 +312,7 @@ impl eframe::App for MergerApp {
                             if ui.button("Обзор").clicked() {
                                 if let Some(path) = self.pick_yaml_file() {
                                     self.src_path = path.display().to_string();
+                                    self.status_msg = None;
                                 }
                             }
                             ui.end_row();
@@ -319,6 +325,7 @@ impl eframe::App for MergerApp {
                             if ui.button("Обзор").clicked() {
                                 if let Some(path) = self.pick_yaml_file() {
                                     self.tgt_path = path.display().to_string();
+                                    self.status_msg = None;
                                 }
                             }
                             ui.end_row();
@@ -399,8 +406,8 @@ impl eframe::App for MergerApp {
 fn main() -> eframe::Result<()> {
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_inner_size([400.0, 195.0])
-            .with_min_inner_size([360.0, 180.0])
+            .with_inner_size([400.0, 210.0])
+            .with_min_inner_size([360.0, 195.0])
             .with_resizable(true),
         ..Default::default()
     };
