@@ -20,6 +20,12 @@ struct ProtonProxy {
     public_key: Option<String>,
 }
 
+enum DialogAction {
+    Replace,
+    Add,
+    Cancel,
+}
+
 struct MergerApp {
     src_path: String,
     tgt_path: String,
@@ -49,7 +55,7 @@ impl MergerApp {
         visuals.panel_fill = Color32::from_rgb(18, 20, 24);
         visuals.window_fill = Color32::from_rgb(24, 27, 33);
         visuals.widgets.noninteractive.bg_fill = Color32::from_rgb(26, 29, 36);
-        visuals.widgets.noninteractive.fg_stroke = Stroke::new(1.0, Color32::from_rgb(215, 220, 228));
+        visuals.widgets.noninteractive.fg_stroke = Stroke::new(1.0_f32, Color32::from_rgb(215, 220, 228));
         visuals.widgets.inactive.bg_fill = Color32::from_rgb(34, 38, 47);
         visuals.widgets.inactive.rounding = Rounding::same(6.0);
         visuals.widgets.hovered.bg_fill = Color32::from_rgb(46, 52, 64);
@@ -285,7 +291,7 @@ impl eframe::App for MergerApp {
 
             Frame::none()
                 .fill(Color32::from_rgb(26, 29, 36))
-                .stroke(Stroke::new(1.0, Color32::from_rgb(45, 51, 63)))
+                .stroke(Stroke::new(1.0_f32, Color32::from_rgb(45, 51, 63)))
                 .rounding(Rounding::same(8.0))
                 .inner_margin(Margin::same(10.0))
                 .show(ui, |ui| {
@@ -349,7 +355,7 @@ impl eframe::App for MergerApp {
 
         if let Some(pending) = self.pending_replace_dialog.take() {
             let mut keep_open = true;
-            let mut action: Option<bool> = None;
+            let mut action: Option<DialogAction> = None;
 
             egui::Window::new("Секция Proton найдена")
                 .collapsible(false)
@@ -362,21 +368,29 @@ impl eframe::App for MergerApp {
                     ui.add_space(10.0);
                     ui.horizontal(|ui| {
                         if ui.button("Заменить").clicked() {
-                            action = Some(true);
+                            action = Some(DialogAction::Replace);
                         }
                         if ui.button("Добавить").clicked() {
-                            action = Some(false);
+                            action = Some(DialogAction::Add);
                         }
                         if ui.button("Отмена").clicked() {
-                            keep_open = false;
+                            action = Some(DialogAction::Cancel);
                         }
                     });
                 });
 
-            if let Some(replace_mode) = action {
-                self.finalize_merge(pending.tgt_text, &pending.proton_proxies_text, replace_mode);
-            } else if keep_open {
-                self.pending_replace_dialog = Some(pending);
+            match action {
+                Some(DialogAction::Replace) => {
+                    self.finalize_merge(pending.tgt_text, &pending.proton_proxies_text, true);
+                }
+                Some(DialogAction::Add) => {
+                    self.finalize_merge(pending.tgt_text, &pending.proton_proxies_text, false);
+                }
+                Some(DialogAction::Cancel) => {}
+                None if keep_open => {
+                    self.pending_replace_dialog = Some(pending);
+                }
+                None => {}
             }
         }
     }
