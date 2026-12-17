@@ -1,4 +1,4 @@
-use eframe::egui::{self, Color32, CornerRadius, Frame, Margin, RichText, Stroke, Vec2};
+use eframe::egui::{self, Color32, Frame, Margin, RichText, Rounding, Stroke, Vec2};
 use regex::Regex;
 use serde::Deserialize;
 use std::fs;
@@ -51,11 +51,11 @@ impl MergerApp {
         visuals.widgets.noninteractive.bg_fill = Color32::from_rgb(26, 29, 36);
         visuals.widgets.noninteractive.fg_stroke = Stroke::new(1.0, Color32::from_rgb(215, 220, 228));
         visuals.widgets.inactive.bg_fill = Color32::from_rgb(34, 38, 47);
-        visuals.widgets.inactive.corner_radius = CornerRadius::same(6);
+        visuals.widgets.inactive.rounding = Rounding::same(6.0);
         visuals.widgets.hovered.bg_fill = Color32::from_rgb(46, 52, 64);
-        visuals.widgets.hovered.corner_radius = CornerRadius::same(6);
+        visuals.widgets.hovered.rounding = Rounding::same(6.0);
         visuals.widgets.active.bg_fill = Color32::from_rgb(59, 130, 246);
-        visuals.widgets.active.corner_radius = CornerRadius::same(6);
+        visuals.widgets.active.rounding = Rounding::same(6.0);
         visuals.selection.bg_fill = Color32::from_rgb(37, 99, 235);
         ctx.set_visuals(visuals);
     }
@@ -117,7 +117,7 @@ impl MergerApp {
             if let Ok(re_warp) = Regex::new(r"(?s)# ===== ОБЩАЯ ЧАСТЬ ДЛЯ Proton =====.*?warp-proton:.*?(?:\n\S|\n# ===|\nproxies:)") {
                 tgt_text = re_warp.replace(&tgt_text, |caps: &regex::Captures| {
                     let m = caps.get(0).map(|x| x.as_str()).unwrap_or("");
-                    if let Some(idx) = m.rfind("\nproxies:") {
+                    if m.contains("\nproxies:") {
                         "\nproxies:".to_string()
                     } else if let Some(idx) = m.rfind("\n# ===") {
                         m[idx..].to_string()
@@ -249,7 +249,6 @@ impl eframe::App for MergerApp {
         egui::CentralPanel::default().show(ctx, |ui| {
             ui.add_space(4.0);
 
-            // Шапка с заголовком и значком информации с подсказкой при наведении
             ui.horizontal(|ui| {
                 ui.label(
                     RichText::new("Clash Proton Merger")
@@ -284,12 +283,11 @@ impl eframe::App for MergerApp {
 
             ui.add_space(10.0);
 
-            // Карточка выбора файлов
-            Frame::new()
+            Frame::none()
                 .fill(Color32::from_rgb(26, 29, 36))
                 .stroke(Stroke::new(1.0, Color32::from_rgb(45, 51, 63)))
-                .corner_radius(CornerRadius::same(8))
-                .inner_margin(Margin::same(10))
+                .rounding(Rounding::same(8.0))
+                .inner_margin(Margin::same(10.0))
                 .show(ui, |ui| {
                     egui::Grid::new("files_grid")
                         .num_columns(3)
@@ -349,7 +347,6 @@ impl eframe::App for MergerApp {
             }
         });
 
-        // Модальное окно выбора при наличии секции Proton
         if let Some(pending) = self.pending_replace_dialog.take() {
             let mut keep_open = true;
             let mut action: Option<bool> = None;
